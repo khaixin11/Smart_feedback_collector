@@ -1,6 +1,11 @@
-# Smart Feedback Collector
+# Customer Feedback Collector
 
-A small web app that collects customer feedback, saves it, and uses AI to label how it sounds: **Positive**, **Negative**, **Neutral** or **Mixed**, with a short reason.
+A small web app that collects customer feedback, saves it, and uses Gemini AI to classify it:
+
+- **Sentiment:** Positive, Negative, Neutral or Mixed, with a short reason
+- **Category:** Product, Delivery, Service, Price, Website or Other
+
+The list can be filtered by sentiment or category. Hover over the words in the sidebar to see what each label means.
 
 Built as an internship interview prototype. Use sample data only.
 
@@ -10,11 +15,11 @@ Built as an internship interview prototype. Use sample data only.
 flowchart LR
     A[Browser<br>HTML, CSS, JavaScript] -->|1. send feedback| B[Node.js + Express]
     B -->|2. save, then update| C[(feedback.json)]
-    B -->|3. ask for a label| D[Gemini API]
+    B -->|3. ask for labels| D[Gemini API]
     B -->|4. return the result| A
 ```
 
-Feedback is saved **before** Gemini is called. If Gemini fails, the feedback is kept and shown as **Unanalysed**.
+Feedback is saved **before** Gemini is called. If Gemini fails, the feedback is kept and shown as **Unanalysed** and **Uncategorised**. Feedback saved before categories were added also shows as Uncategorised.
 
 | File | What it does |
 | --- | --- |
@@ -62,9 +67,9 @@ To stop and remove the container, run `docker rm -f feedback` in another termina
 ## What is missing, and how I would build it
 
 - **Database:** a JSON file is easy to read but not suited to many users. I would move to SQLite.
-- **Filter and delete:** filter the list by sentiment, and add a delete route that uses the feedback ID.
-- **AI accuracy test:** run labelled examples, including sarcasm, and count how many labels match.
-- **Retry:** a button to analyse Unanalysed feedback again.
+- **Delete:** add a delete route that uses the feedback ID.
+- **AI accuracy test:** run labelled examples, including sarcasm, and count how many sentiments and categories match.
+- **Retry:** a button to analyse Unanalysed or Uncategorised feedback again.
 - **Private AI:** Gemini sends feedback to an outside service. I would change `sentiment.js` to call a model hosted on the company's own server.
 - **Login:** anyone who can open the app can read and add feedback.
 
@@ -72,4 +77,4 @@ To stop and remove the container, run `docker rm -f feedback` in another termina
 
 - **Gemini** labels the feedback while the app is running.
 - **ChatGPT** helped me write the first project plan.
-- **Claude** helped me reduce the scope and wrote the first version of this code and README.
+- **Claude** helped me reduce the scope and wrote the code and README.

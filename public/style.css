@@ -7,11 +7,68 @@ body {
   font: 16px/1.5 system-ui, sans-serif;
 }
 
-main { max-width: 680px; margin: 0 auto; padding: 40px 16px; }
-
-h1 { margin: 0; font-size: 1.9rem; line-height: 1.2; }
+h1 { margin: 0; font-size: 2.2rem; line-height: 1.2; }
 h2 { margin: 36px 0 12px; font-size: 1.15rem; }
-header p { margin: 6px 0 24px; color: #52635d; }
+
+header {
+  padding: 22px 32px 34px;
+  background: linear-gradient(100deg, #0b4aa2, #0a7f5a);
+  color: #fff;
+}
+header p { margin: 8px 0 0; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 680px);
+  justify-content: center;
+  gap: 32px;
+  padding: 32px 16px;
+}
+
+/* Left sidebar: each guide opens on hover or keyboard focus */
+aside { display: flex; flex-direction: column; gap: 12px; }
+.guide { position: relative; }
+.guide button {
+  width: 100%;
+  border: 1px solid #b9cfe0;
+  background: #fff;
+  color: #0b4aa2;
+  text-align: left;
+}
+.guide button:hover, .guide button:focus { background: #e6f1f7; }
+.popup {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 100%;
+  z-index: 1;
+  width: 290px;
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px solid #b9cfe0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(20 50 70 / 18%);
+}
+.guide:hover .popup, .guide:focus-within .popup { display: block; }
+dt { font-weight: 600; }
+dd { margin: 0 0 10px; color: #52635d; font-size: 0.925rem; }
+dd:last-child { margin-bottom: 0; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
+.filters label { flex: 1 1 200px; margin: 0; font-size: 0.925rem; }
+select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px solid #a9b7b2;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+select:disabled { background: #e7e9e8; color: #66736e; cursor: not-allowed; }
 
 form, .card {
   background: #fff;
@@ -55,10 +112,11 @@ button {
 button:hover { background: #08523f; }
 button:disabled { background: #6b7d77; cursor: wait; }
 
-textarea:focus-visible, button:focus-visible { outline: 3px solid #7cc4b0; outline-offset: 2px; }
+textarea:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid #7cc4b0; outline-offset: 2px; }
 
 #list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.card-top time { margin-left: auto; }
 .feedback { margin: 10px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .reason { margin: 8px 0 0; color: #52635d; font-size: 0.925rem; }
 
@@ -67,4 +125,16 @@ textarea:focus-visible, button:focus-visible { outline: 3px solid #7cc4b0; outli
 .negative { background: #fde0dd; color: #96231a; }
 .neutral { background: #e1e9f5; color: #2c4a78; }
 .mixed { background: #fdeec7; color: #744f00; }
+.category { background: #dff0f5; color: #0c4f66; }
 .unanalysed { background: #e7e9e8; color: #4a5753; }
+
+/* Small screens: the sidebar moves above the form */
+@media (max-width: 720px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px 16px; }
+  aside { flex-direction: row; }
+  .guide { flex: 1; }
+  .popup { top: 100%; left: 0; }
+  .guide:last-child .popup { left: auto; right: 0; }
+  header { padding: 18px 16px 24px; }
+  h1 { font-size: 1.7rem; }
+}

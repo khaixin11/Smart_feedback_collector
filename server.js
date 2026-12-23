@@ -3,7 +3,7 @@ const express = require("express");
 const fs = require("fs");
 const path = require("path");
 const { randomUUID } = require("crypto");
-const { analyseSentiment } = require("./sentiment");
+const { analyseFeedback } = require("./sentiment");
 
 const PORT = process.env.PORT || 3000;
 const MAX_LENGTH = 1000;
@@ -32,7 +32,7 @@ app.get("/api/feedback", (req, res) => {
   res.json(readFeedback().reverse());
 });
 
-// Save new feedback, then ask the AI for a label.
+// Save new feedback, then ask the AI for a sentiment and a category.
 app.post("/api/feedback", async (req, res) => {
   const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
   if (!text) {
@@ -48,14 +48,16 @@ app.post("/api/feedback", async (req, res) => {
     text,
     createdAt: new Date().toISOString(),
     sentiment: "Unanalysed",
+    category: "Uncategorised",
     reason: "",
   };
   writeFeedback([...readFeedback(), item]);
 
-  // 2. Ask Gemini for the label, then update the saved record.
+  // 2. Ask Gemini to classify it, then update the saved record.
   try {
-    const result = await analyseSentiment(text);
+    const result = await analyseFeedback(text);
     item.sentiment = result.sentiment;
+    item.category = result.category;
     item.reason = result.reason;
     writeFeedback(readFeedback().map((saved) => (saved.id === item.id ? item : saved)));
   } catch (error) {
@@ -66,7 +68,7 @@ app.post("/api/feedback", async (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Smart Feedback Collector is running at http://localhost:${PORT}`);
+  console.log(`Customer Feedback Collector is running at http://localhost:${PORT}`);
   if (!process.env.GEMINI_API_KEY) {
     console.log("No GEMINI_API_KEY found, so new feedback will be saved as Unanalysed.");
   }
