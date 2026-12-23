@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Feedback Collector</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Smart Feedback Collector</h1>
+      <p>Share your feedback. AI labels how it sounds.</p>
+    </header>
+
+    <form id="form">
+      <label for="text">Your feedback</label>
+      <textarea id="text" rows="4" maxlength="1000" required
+        placeholder="The staff were friendly, but delivery took too long."></textarea>
+      <div class="form-footer">
+        <span id="count">0 / 1000</span>
+        <button id="submit" type="submit">Submit feedback</button>
+      </div>
+      <p id="message" role="status"></p>
+    </form>
+
+    <h2>Recent feedback</h2>
+    <ul id="list"></ul>
+    <p id="empty" hidden>No feedback yet. Yours will be the first.</p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
