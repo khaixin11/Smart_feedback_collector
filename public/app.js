@@ -9,6 +9,8 @@ const filterBy = document.getElementById("filter-by");
 const filterType = document.getElementById("filter-type");
 const listError = document.getElementById("list-error");
 const list = document.getElementById("list");
+const exampleBox = document.getElementById("example-box");
+const examples = document.getElementById("examples");
 const empty = document.getElementById("empty");
 
 // Every label and its emoji. The second filter is also built from this list.
@@ -21,6 +23,22 @@ const LABELS = {
     Uncategorised: "❔",
   },
 };
+
+// Example sentences: [text, expected sentiment, expected category]
+const EXAMPLES = [
+  ["The headphones sound great and feel very solid.", "Positive", "Product"],
+  ["The zip on this bag broke after two days.", "Negative", "Product"],
+  ["My parcel arrived a day earlier than promised.", "Positive", "Delivery"],
+  ["The parcel came early, but the box was crushed.", "Mixed", "Delivery"],
+  ["The support team answered quickly and fixed everything.", "Positive", "Service"],
+  ["I emailed three times and nobody replied.", "Negative", "Service"],
+  ["The price is too high for what you get.", "Negative", "Price"],
+  ["The discount was good, but my refund took a month.", "Mixed", "Price"],
+  ["I paid RM50 by card.", "Neutral", "Price"],
+  ["The website is easy to use and looks modern.", "Positive", "Website"],
+  ["I like the app design, but it crashes at checkout.", "Mixed", "Website"],
+  ["I heard about your company from a friend.", "Neutral", "Other"],
+];
 
 let allFeedback = []; // everything the server sent, before filtering
 
@@ -37,8 +55,8 @@ function createCard(item) {
   const card = createElement("li", "card", "");
   const top = createElement("div", "card-top", "");
   top.append(
-    createElement("span", `badge ${item.sentiment.toLowerCase()}`, `${LABELS.sentiment[item.sentiment]} ${item.sentiment}`),
-    createElement("span", "badge category", `${LABELS.category[item.category]} ${item.category}`),
+    createElement("span", `badge ${item.sentiment.toLowerCase()}`, `${LABELS.sentiment[item.sentiment]} Sentiment: ${item.sentiment}`),
+    createElement("span", "badge category", `${LABELS.category[item.category]} Category: ${item.category}`),
     createElement("time", "", new Date(item.createdAt).toLocaleString())
   );
   card.append(top, createElement("p", "feedback", item.text));
@@ -149,7 +167,26 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
+// ---------- Example sentences ----------
+
+function createExample([text, sentiment, category]) {
+  const exampleButton = createElement("button", "", text);
+  exampleButton.type = "button";
+  exampleButton.append(createElement("small", "", `${sentiment}, ${category}`));
+  exampleButton.addEventListener("click", () => {
+    textBox.value = text; // fill the box, but let the user press Submit
+    updateCount();
+    exampleBox.open = false;
+    textBox.focus();
+  });
+  const row = document.createElement("li");
+  row.append(exampleButton);
+  return row;
+}
+
 // ---------- Start ----------
+
+examples.append(...EXAMPLES.map(createExample));
 
 updateFilterTypes();
 loadFeedback().catch((problem) => {

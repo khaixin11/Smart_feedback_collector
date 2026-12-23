@@ -5,7 +5,7 @@ A small web app that collects customer feedback, saves it, and uses Gemini AI to
 - **Sentiment:** Positive, Negative, Neutral or Mixed, with a short reason
 - **Category:** Product, Delivery, Service, Price, Website or Other
 
-The list can be filtered by sentiment or category, and feedback can be deleted. This is a soft delete: the feedback is hidden from the page but stays in `feedback.json` with a `deletedAt` time. Hover over the words in the sidebar to see what each label means.
+The list can be filtered by sentiment or category, and feedback can be deleted. This is a soft delete: the feedback is hidden from the page but stays in `feedback.json` with a `deletedAt` time. Open "Try an example sentence" to fill the box with a sample. Hover over the words in the sidebar to see what each label means.
 
 Built as an internship interview prototype. Use sample data only.
 
