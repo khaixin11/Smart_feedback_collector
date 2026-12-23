@@ -13,43 +13,51 @@
     <p>✨ With AI: Gemini labels the sentiment and category of each feedback.</p>
   </header>
 
-  <div class="layout">
-    <!-- Hover over a word, or select it with the Tab key, to see its guide. -->
-    <aside aria-label="AI label guide">
-      <div class="guide">
-        <button type="button">😊 Sentiment</button>
-        <dl class="popup">
-          <dt>😊 Positive</dt><dd>The customer is happy</dd>
-          <dt>😞 Negative</dt><dd>The customer is unhappy</dd>
-          <dt>😐 Neutral</dt><dd>No clear opinion</dd>
-          <dt>🤔 Mixed</dt><dd>Both good and bad points</dd>
-        </dl>
-      </div>
-      <div class="guide">
-        <button type="button">🏷️ Category</button>
-        <dl class="popup">
-          <dt>📦 Product</dt><dd>Quality or condition of the item</dd>
-          <dt>🚚 Delivery</dt><dd>Shipping speed or parcel handling</dd>
-          <dt>💬 Service</dt><dd>Staff, support or replies</dd>
-          <dt>💰 Price</dt><dd>Cost, value, payment or refunds</dd>
-          <dt>💻 Website</dt><dd>The website or app</dd>
-          <dt>📝 Other</dt><dd>Anything else</dd>
-        </dl>
-      </div>
-    </aside>
+  <!-- Hover over a word, or select it with the Tab key, to see its guide. -->
+  <aside>
+    <h2>AI label guide</h2>
+    <div class="guide">
+      <button type="button">😊 Sentiment <span aria-hidden="true">›</span></button>
+      <dl class="popup">
+        <dt>😊 Positive</dt><dd>The customer is happy</dd>
+        <dt>😞 Negative</dt><dd>The customer is unhappy</dd>
+        <dt>😐 Neutral</dt><dd>No clear opinion</dd>
+        <dt>🤔 Mixed</dt><dd>Both good and bad points</dd>
+      </dl>
+    </div>
+    <div class="guide">
+      <button type="button">🏷️ Category <span aria-hidden="true">›</span></button>
+      <dl class="popup">
+        <dt>📦 Product</dt><dd>Quality or condition of the item</dd>
+        <dt>🚚 Delivery</dt><dd>Shipping speed or parcel handling</dd>
+        <dt>💬 Service</dt><dd>Staff, support or replies</dd>
+        <dt>💰 Price</dt><dd>Cost, value, payment or refunds</dd>
+        <dt>💻 Website</dt><dd>The website or app</dd>
+        <dt>📝 Other</dt><dd>Anything else</dd>
+      </dl>
+    </div>
+  </aside>
 
-    <main>
+  <main>
+    <section>
+      <h2>Share your feedback</h2>
       <form id="form">
         <label for="text">Your feedback</label>
-        <textarea id="text" rows="4" maxlength="1000" required
+        <textarea id="text" rows="5" maxlength="1000" required
           placeholder="Example: The room was clean and check-in was quick."></textarea>
         <div class="form-footer">
           <span id="count">0 / 1000</span>
           <button id="submit" type="submit">Submit feedback</button>
         </div>
-        <p id="message" role="status"></p>
+        <p id="error" class="error" role="alert"></p>
+        <div id="result" role="status" hidden>
+          <h3>Latest result</h3>
+          <p id="message"></p>
+        </div>
       </form>
+    </section>
 
+    <section>
       <h2>Recent feedback</h2>
       <div class="filters">
         <label>Filter by
@@ -63,10 +71,13 @@
           <select id="filter-type" disabled></select>
         </label>
       </div>
+      <p id="list-error" class="error" role="alert"></p>
       <ul id="list"></ul>
       <p id="empty" hidden></p>
-    </main>
-  </div>
+    </section>
+
+    <footer>Prototype using sample data only.</footer>
+  </main>
 
   <script src="app.js"></script>
 </body>

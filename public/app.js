@@ -2,9 +2,12 @@ const form = document.getElementById("form");
 const textBox = document.getElementById("text");
 const count = document.getElementById("count");
 const button = document.getElementById("submit");
+const error = document.getElementById("error");
+const result = document.getElementById("result");
 const message = document.getElementById("message");
 const filterBy = document.getElementById("filter-by");
 const filterType = document.getElementById("filter-type");
+const listError = document.getElementById("list-error");
 const list = document.getElementById("list");
 const empty = document.getElementById("empty");
 
@@ -39,7 +42,13 @@ function createCard(item) {
     createElement("time", "", new Date(item.createdAt).toLocaleString())
   );
   card.append(top, createElement("p", "feedback", item.text));
-  if (item.reason) card.append(createElement("p", "reason", `AI reason: ${item.reason}`));
+
+  const bottom = createElement("div", "card-bottom", "");
+  if (item.reason) bottom.append(createElement("p", "reason", `AI reason: ${item.reason}`));
+  const deleteButton = createElement("button", "delete", "Delete");
+  deleteButton.addEventListener("click", () => deleteFeedback(item));
+  bottom.append(deleteButton);
+  card.append(bottom);
   return card;
 }
 
@@ -63,6 +72,20 @@ async function loadFeedback() {
   // Feedback saved before categories were added has no category.
   allFeedback = items.map((item) => ({ ...item, category: item.category || "Uncategorised" }));
   showFeedback();
+}
+
+// ---------- Delete feedback ----------
+
+async function deleteFeedback(item) {
+  if (!confirm(`Delete this feedback?\n\n"${item.text}"`)) return;
+  listError.textContent = "";
+  try {
+    const response = await fetch(`/api/feedback/${item.id}`, { method: "DELETE" });
+    if (!response.ok) throw new Error("Could not delete this feedback. Please refresh and try again.");
+    await loadFeedback();
+  } catch (problem) {
+    listError.textContent = problem.message;
+  }
 }
 
 // ---------- Filters ----------
@@ -95,7 +118,8 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault(); // stop the browser from reloading the page
   button.disabled = true;
   button.textContent = "Analysing...";
-  message.textContent = "";
+  error.textContent = "";
+  result.hidden = true;
 
   try {
     const response = await fetch("/api/feedback", {
@@ -103,21 +127,22 @@ form.addEventListener("submit", async (event) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: textBox.value }),
     });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error);
+    const saved = await response.json();
+    if (!response.ok) throw new Error(saved.error);
 
     form.reset();
     updateCount();
     message.textContent =
-      result.sentiment === "Unanalysed"
+      saved.sentiment === "Unanalysed"
         ? "Saved. The AI labels are not available right now."
-        : `Saved as ${result.sentiment}, ${result.category}.`;
+        : `Saved as ${saved.sentiment}, ${saved.category}.`;
+    result.hidden = false;
 
     filterBy.value = ""; // clear the filter so the new feedback is visible
     updateFilterTypes();
     await loadFeedback();
-  } catch (error) {
-    message.textContent = error.message;
+  } catch (problem) {
+    error.textContent = problem.message;
   } finally {
     button.disabled = false;
     button.textContent = "Submit feedback";
@@ -127,6 +152,6 @@ form.addEventListener("submit", async (event) => {
 // ---------- Start ----------
 
 updateFilterTypes();
-loadFeedback().catch((error) => {
-  message.textContent = error.message;
+loadFeedback().catch((problem) => {
+  error.textContent = problem.message;
 });

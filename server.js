@@ -29,7 +29,7 @@ app.use(express.static(path.join(__dirname, "public")));
 
 // Return all feedback, newest first.
 app.get("/api/feedback", (req, res) => {
-  res.json(readFeedback().reverse());
+  res.json(readFeedback().filter((item) => !item.deletedAt).reverse());
 });
 
 // Save new feedback, then ask the AI for a sentiment and a category.
@@ -59,12 +59,25 @@ app.post("/api/feedback", async (req, res) => {
     item.sentiment = result.sentiment;
     item.category = result.category;
     item.reason = result.reason;
-    writeFeedback(readFeedback().map((saved) => (saved.id === item.id ? item : saved)));
+    writeFeedback(readFeedback().map((saved) => (saved.id === item.id ? { ...saved, ...item } : saved)));
   } catch (error) {
     console.error("AI analysis failed:", error.message);
   }
 
   res.status(201).json(item);
+});
+
+// Delete one feedback by its ID.
+app.delete("/api/feedback/:id", (req, res) => {
+  const items = readFeedback();
+  const item = items.find((saved) => saved.id === req.params.id && !saved.deletedAt);
+  if (!item) {
+    return res.status(404).json({ error: "This feedback no longer exists." });
+  }
+  item.deletedAt = new Date().toISOString(); // hide it, but keep the record
+  writeFeedback(items);
+  console.log("Feedback deleted:", item.id);
+  res.status(204).end(); // 204 means it worked, with nothing to send back
 });
 
 app.listen(PORT, () => {

@@ -5,7 +5,7 @@ A small web app that collects customer feedback, saves it, and uses Gemini AI to
 - **Sentiment:** Positive, Negative, Neutral or Mixed, with a short reason
 - **Category:** Product, Delivery, Service, Price, Website or Other
 
-The list can be filtered by sentiment or category. Hover over the words in the sidebar to see what each label means.
+The list can be filtered by sentiment or category, and feedback can be deleted. This is a soft delete: the feedback is hidden from the page but stays in `feedback.json` with a `deletedAt` time. Hover over the words in the sidebar to see what each label means.
 
 Built as an internship interview prototype. Use sample data only.
 
@@ -19,7 +19,7 @@ flowchart LR
     B -->|4. return the result| A
 ```
 
-Feedback is saved **before** Gemini is called. If Gemini fails, the feedback is kept and shown as **Unanalysed** and **Uncategorised**. Feedback saved before categories were added also shows as Uncategorised.
+Feedback is saved **before** Gemini is called. If Gemini is busy (error 503), the app tries again up to two more times. If it still fails, the feedback is kept and shown as **Unanalysed** and **Uncategorised**. Feedback saved before categories were added also shows as Uncategorised.
 
 | File | What it does |
 | --- | --- |
@@ -67,8 +67,8 @@ To stop and remove the container, run `docker rm -f feedback` in another termina
 ## What is missing, and how I would build it
 
 - **Database:** a JSON file is easy to read but not suited to many users. I would move to SQLite.
-- **Delete:** add a delete route that uses the feedback ID.
 - **AI accuracy test:** run labelled examples, including sarcasm, and count how many sentiments and categories match.
+- **Restore:** add a page where authorised staff can bring back deleted feedback or remove it permanently.
 - **Retry:** a button to analyse Unanalysed or Uncategorised feedback again.
 - **Private AI:** Gemini sends feedback to an outside service. I would change `sentiment.js` to call a model hosted on the company's own server.
 - **Login:** anyone who can open the app can read and add feedback.
